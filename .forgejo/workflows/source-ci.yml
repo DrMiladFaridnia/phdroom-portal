@@ -1,0 +1,56 @@
+name: Source CI
+on:
+  push:
+    branches:
+      - connect-to-plugnmeet
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: phdroom-ci
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact commit over verified HTTPS
+        env:
+          CI_CA: ${{ vars.CI_FORGEJO_CA_PEM }}
+        run: |
+          set -eu
+          test -n "$CI_CA"
+          test "${FORGEJO_SERVER_URL%/}" = https://phd.server
+          case "$FORGEJO_REPOSITORY" in
+            phd/phdroom-api|phd/phdroom-client|phd/phdroom-admin-panel|phd/phdroom-portal) ;;
+            *) exit 1;;
+          esac
+          ca=$(mktemp)
+          trap 'rm -f "$ca"' EXIT
+          printf '%s\n' "$CI_CA" > "$ca"
+          auth=$(printf 'x-access-token:%s' "$FORGEJO_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git init -q .
+          git remote add origin "https://phd.server/$FORGEJO_REPOSITORY.git"
+          GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=http.sslCAInfo GIT_CONFIG_VALUE_0="$ca" GIT_CONFIG_KEY_1=http.https://phd.server/.extraHeader GIT_CONFIG_VALUE_1="Authorization: Basic $auth" git fetch --no-tags --depth=1 origin "$FORGEJO_SHA"
+          unset auth
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$FORGEJO_SHA"
+          test ! -S /var/run/docker.sock
+      - name: Verify repository build inputs
+        run: |
+          set -eu
+          case "$FORGEJO_REPOSITORY" in
+            phd/phdroom-api)
+              git ls-files --error-unmatch Dockerfile.local requirements.txt manage.py >/dev/null
+              ;;
+            phd/phdroom-client)
+              git ls-files --error-unmatch Dockerfile.web pubspec.yaml pubspec.lock android/app/build.gradle.kts >/dev/null
+              ;;
+            phd/phdroom-admin-panel)
+              git ls-files --error-unmatch Dockerfile.web.local pubspec.yaml pubspec.lock android/app/build.gradle.kts >/dev/null
+              ;;
+            phd/phdroom-portal)
+              git ls-files --error-unmatch PhdRoom-Share.html PhdRoom-Share.Dockerfile compose.public.yaml deploy/40-phdroom-public-config.sh >/dev/null
+              sh -n deploy/40-phdroom-public-config.sh
+              ;;
+            *) exit 1;;
+          esac
+          echo "Verified source and build inputs for $FORGEJO_REPOSITORY"
