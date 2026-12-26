@@ -50,6 +50,7 @@ jobs:
             phd/phdroom-portal)
               git ls-files --error-unmatch PhdRoom-Share.html PhdRoom-Share.Dockerfile compose.public.yaml deploy/40-phdroom-public-config.sh >/dev/null
               sh -n deploy/40-phdroom-public-config.sh
+              node tests/check-apk-manifest.cjs
               ;;
             *) exit 1;;
           esac

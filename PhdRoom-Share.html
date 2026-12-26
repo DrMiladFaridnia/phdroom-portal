@@ -200,6 +200,15 @@ dialog::backdrop{background:#06183a80;backdrop-filter:blur(6px)}
 #start .icon{color:var(--blue)}
 #start a .icon:last-child{margin-right:auto}
 #start small{color:var(--text)}
+#start .login-role{margin:12px 0 17px;text-align:right}
+#start .login-role>a{margin:0}
+#start .apk-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:3px 12px;color:var(--text);font-size:12px}
+#start .apk-row a{display:inline-flex;gap:6px;align-items:center;min-height:44px;padding:6px 0;border:0;border-radius:8px;margin:0;font-size:13px;font-weight:650;color:var(--blue)}
+#start .apk-row a:hover{background:transparent;text-decoration:underline}
+#start .apk-row a svg{width:17px;height:17px;flex-shrink:0}
+#start .apk-row small{font-size:11px;white-space:nowrap;direction:ltr}
+#start [hidden]{display:none!important}
+
 #preview{width:min(1100px,125dvh);padding:15px 20px}
 .topline{justify-content:space-between;margin-bottom:12px}
 .zoom{overflow:auto;border-radius:15px;border:1px solid var(--line)}
@@ -1131,8 +1140,14 @@ dialog{max-width:calc(100% - 24px - var(--side)*2);max-height:calc(100dvh - var(
     <button class="round close" aria-label="بستن" data-icon="close"></button>
     <h2 id="startTitle">ورود به پی‌اچ‌دی روم</h2>
     <p>ورود استاد، دانشجو و مدیر مؤسسه در اپ انجام می‌شود. مالک از مسیر پنل مرکزی وارد می‌شود.</p>
-    <a href="/login" data-general-login><i data-icon="login"></i>ورود استاد، دانشجو و مدیر مؤسسه<i data-icon="arrow"></i></a>
-    <a href="/admin-login" data-admin-login><i data-icon="board"></i>ورود مالک · پنل مرکزی<i data-icon="arrow"></i></a>
+    <div class="login-role">
+      <a href="/login" data-general-login><i data-icon="login"></i>ورود استاد، دانشجو و مدیر مؤسسه<i data-icon="arrow"></i></a>
+      <div class="apk-row" data-apk-role="client"><span data-apk-unavailable>نسخه اندروید پس از انتشار آماده دانلود می‌شود.</span><a data-apk-link hidden download><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>دانلود اپ اندروید</a><small data-apk-version hidden></small></div>
+    </div>
+    <div class="login-role">
+      <a href="/admin-login" data-admin-login><i data-icon="board"></i>ورود مالک · پنل مرکزی<i data-icon="arrow"></i></a>
+      <div class="apk-row" data-apk-role="admin"><span data-apk-unavailable>نسخه اندروید مدیریت پس از انتشار آماده دانلود می‌شود.</span><a data-apk-link hidden download><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>دانلود پنل مدیریت اندروید</a><small data-apk-version hidden></small></div>
+    </div>
   </dialog>
   <dialog id="preview" aria-labelledby="previewTitle">
     <div class="topline"><h3 id="previewTitle"></h3><button class="round close" aria-label="بستن" data-icon="close"></button></div>
@@ -1479,6 +1494,44 @@ document.addEventListener('click', event => {
 });
 all('[data-general-login]').forEach(link => link.href = templateLoginUrl);
 all('[data-admin-login]').forEach(link => link.href = adminLoginUrl);
+// Only advertise a role-specific release after the server publishes its manifest.
+function publishedApk(entry, role, origin) {
+  if (!entry || !['client','admin'].includes(role) || typeof entry.url !== 'string' ||
+      typeof entry.version !== 'string' || !/^[0-9][0-9A-Za-z.+-]{0,39}$/.test(entry.version) ||
+      !Number.isSafeInteger(entry.versionCode) || entry.versionCode <= 0 ||
+      typeof entry.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(entry.sha256)) return null;
+  let url;
+  try { url = new URL(entry.url, origin); } catch { return null; }
+  const prefix = '/downloads/' + role + '/' + entry.version + '/';
+  if (url.origin !== origin || url.username || url.password || url.search || url.hash ||
+      !url.pathname.startsWith(prefix) ||
+      !/^[A-Za-z0-9._-]+[.]apk$/.test(url.pathname.slice(prefix.length))) return null;
+  return { href: url.href, version: entry.version };
+}
+async function loadPublishedApks() {
+  let manifest = {};
+  try {
+    const response = await fetch('/downloads/releases.json', {cache:'no-store', headers:{Accept:'application/json'}});
+    if (response.ok) { const data = await response.json(); if (data && typeof data === 'object') manifest = data; }
+  } catch { /* No published APK yet; login stays usable. */ }
+  for (const row of all('[data-apk-role]')) {
+    const role = row.dataset.apkRole;
+    const entry = publishedApk(manifest[role], role, location.origin);
+    const link = row.querySelector('[data-apk-link]');
+    const version = row.querySelector('[data-apk-version]');
+    row.querySelector('[data-apk-unavailable]').hidden = Boolean(entry);
+    link.hidden = version.hidden = !entry;
+    if (entry) {
+      link.href = entry.href;
+      version.textContent = 'v' + entry.version;
+    } else {
+      link.removeAttribute('href');
+      version.textContent = '';
+    }
+  }
+}
+loadPublishedApks();
+
 
 // Desktop carousel. The visual effects stop when the hero isn't visible.
 const cinema = $('#cinema');

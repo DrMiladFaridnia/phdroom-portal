@@ -38,6 +38,19 @@ server {
         add_header Cache-Control "no-store";
     }
 
+    location = /downloads/releases.json {
+        try_files $uri =404;
+        default_type application/json;
+        add_header Cache-Control "no-store" always;
+    }
+
+    location /downloads/ {
+        try_files $uri =404;
+        types { application/vnd.android.package-archive apk; }
+        default_type application/octet-stream;
+        add_header X-Content-Type-Options nosniff always;
+    }
+
     location / {
         try_files $uri $uri/ /index.html;
     }
