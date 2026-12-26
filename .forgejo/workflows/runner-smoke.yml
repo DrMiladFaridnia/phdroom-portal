@@ -1,0 +1,22 @@
+name: Runner readiness
+on:
+  push:
+    branches:
+      - connect-to-plugnmeet
+    paths:
+      - '.forgejo/workflows/runner-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  readiness:
+    runs-on: phdroom-ci
+    timeout-minutes: 10
+    steps:
+      - name: Verify isolated runner tooling
+        run: |
+          set -eu
+          node --version
+          git --version
+          test ! -S /var/run/docker.sock
+          echo "PhD Room runner readiness OK"
