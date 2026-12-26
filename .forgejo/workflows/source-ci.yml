@@ -2,7 +2,8 @@ name: Source CI
 on:
   push:
     branches:
-      - connect-to-plugnmeet
+      - stage
+      - main
   workflow_dispatch:
 permissions:
   contents: read
