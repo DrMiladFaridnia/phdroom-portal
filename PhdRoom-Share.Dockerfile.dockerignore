@@ -1,0 +1,7 @@
+*
+!PhdRoom-Share.html
+!deploy/
+deploy/*
+!deploy/public_nginx.conf.template
+!deploy/public-config.js.template
+!deploy/40-phdroom-public-config.sh

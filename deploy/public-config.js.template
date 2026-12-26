@@ -1,0 +1,4 @@
+window.PHDROOM_PUBLIC_CONFIG = Object.freeze({
+  templateLoginUrl: "${TEMPLATE_LOGIN_URL}",
+  adminLoginUrl: "${ADMIN_LOGIN_URL}"
+});
