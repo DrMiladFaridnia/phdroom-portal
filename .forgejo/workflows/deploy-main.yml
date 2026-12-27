@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 120
     container:
       image: '127.0.0.1:5000/phdroom/flutter-web@sha256:016a917d23975c383328a2c4f1c605cba3d91cc37ae1215e9ce6ab3add9ac80f'
+      options: --user 0:0
     steps:
       - name: Build and deploy exact main commit
         env:
@@ -49,7 +50,13 @@ jobs:
           git -C "$work/repo" archive --format=tar "$FORGEJO_SHA" | gzip -n > "$work/package/source.tar.gz"
           printf 'repository=phd/phdroom-portal\ncommit=%s\nenvironment=production\n' "$FORGEJO_SHA" > "$work/package/manifest.txt"
           tar -C "$work/package" -czf "$work/release.tar.gz" manifest.txt source.tar.gz
-          python3 -m pip install --user --disable-pip-version-check 'paramiko==4.0.0'
+          test "$(id -u)" = 0
+          export DEBIAN_FRONTEND=noninteractive
+          git config --global --add safe.directory /home/flutter/sdks/flutter
+          sed -i 's|https://deb.debian.org|https://mirror.arvancloud.ir|g' /etc/apt/sources.list.d/debian.sources
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends python3-paramiko
+          python3 -c 'import paramiko; print("Pinned-host-key SSH transport is ready")'
           keyfile="$work/arvan-deploy.key"
           printf '%s\n' "$PHDROOM_ARVAN_DEPLOY_KEY" > "$keyfile"
           chmod 600 "$keyfile"
