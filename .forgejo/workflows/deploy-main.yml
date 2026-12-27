@@ -92,4 +92,11 @@ jobs:
           client.close()
           raise SystemExit(status)
           PY
-          python3 "$work/send.py" "$FORGEJO_REPOSITORY" "$FORGEJO_SHA" "$work/release.tar.gz" "$keyfile"
+          case "$FORGEJO_REPOSITORY" in
+            phd/phdroom-api) deploy_repo=api ;;
+            phd/phdroom-portal) deploy_repo=portal ;;
+            phd/phdroom-client) deploy_repo=client ;;
+            phd/phdroom-admin-panel) deploy_repo=admin ;;
+            *) exit 1 ;;
+          esac
+          python3 "$work/send.py" "$deploy_repo" "$FORGEJO_SHA" "$work/release.tar.gz" "$keyfile"
