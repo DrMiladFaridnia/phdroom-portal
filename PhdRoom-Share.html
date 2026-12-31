@@ -1263,22 +1263,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   'use strict';
 (async () => {
 // Dedicated PhDRoom homepage CMS. Static markup is the offline fallback.
-const cmsDefaults = {"hero.order":"0,1,2,3,4","hero.animation.mode":"automatic","hero.interval_ms":"7100","hero.start.url":"#start","hero.watch.url":"#watch","features.demo.url":"#simulator","gate.cta.url":"#start","footer.top.url":"#home","metrics.mode":"live","metrics.fallback.enrollments":"0","metrics.fallback.meetings":"0","metrics.fallback.courses":"0","metrics.fallback.institutions":"0","seo.title":"پی‌اچ‌دی روم | کلاس آنلاین و مدیریت دوره‌های آموزشی","seo.description":"محیط کلاس آنلاین پی‌اچ‌دی روم را از نگاه استاد و دانشجو ببینید. برنامهٔ کلاس‌ها، درس‌ها و گزارش حضور را در دموی آموزشی امتحان کنید.","nav.home":"خانه","nav.features":"امکانات","nav.tour":"محیط پلتفرم","nav.plans":"تعرفه‌ها","nav.faq":"سؤالات متداول","nav.login":"ورود به برنامه","nav.admin":"ورود مدیریت مرکزی","hero.start":"ورود یا ساخت حساب","hero.watch":"پیش‌نمایش امکانات","features.demo":"شبیه‌ساز کلاس","gate.cta":"ورود به پی‌اچ‌دی روم","footer.top":"بازگشت به بالا","features.title.first":"یک دقیقه","features.title.second":"سر کلاس نجوم","features.kicker":"کلاس آزمایشی","features.description":"روی اسلاید بنویسید، به سؤال کلاس جواب بدهید یا یک پیام آزمایشی بفرستید.","metrics.caption":"آمار کلی سامانه","tour.title.first":"داخل","tour.title.second":"پی‌اچ‌دی روم","tour.kicker":"محیط پلتفرم","tour.tip":"برای بزرگ‌نمایی روی تصویر بزنید.","plans.title.first":"پلن مناسب","plans.title.second":"کلاس شما","plans.kicker":"تعرفه‌ها","plans.caption":"تعرفه‌ها و ظرفیت‌ها از کاتالوگ اشتراک سازمانی پی‌اچ‌دی روم دریافت می‌شوند.","plans.compare":"مقایسهٔ کامل پلن‌ها","faq.title.first":"سؤالات","faq.title.second":"متداول","faq.kicker":"راهنمای شروع","faq.1.question":"چطور وارد پی‌اچ‌دی روم شوم؟","faq.1.answer":"استاد، دانشجو و مدیر مؤسسه از گزینهٔ «ورود به برنامه» وارد اپ PhD Room می‌شوند. مالک پلتفرم با گزینهٔ «ورود مدیریت مرکزی» وارد پنل تعریف مؤسسه و تعیین مدیر می‌شود.","faq.2.question":"چگونه وارد کلاس شوم؟","faq.2.answer":"در صفحهٔ خانهٔ پنل، درس در حال برگزاری را انتخاب کنید. با زدن «ورود به کلاس» به صفحهٔ آماده‌سازی می‌روید و از آنجا وارد اتاق می‌شوید.","faq.3.question":"پیش‌نمایش کلاس صدا و تصویر را منتقل می‌کند؟","faq.3.answer":"خیر. این بخش فقط پیش‌نمایش تعاملی امکانات است و صدا یا تصویر شما را منتقل یا ضبط نمی‌کند. برای شرکت در کلاس واقعی از حساب کاربری وارد شوید.","faq.4.question":"برای اضافه کردن درس چه کار کنم؟","faq.4.answer":"در پنل استاد از قسمت «درس‌ها» یک درس بسازید و کد شش‌رقمی آن را بردارید. سپس در پنل دانشجو، با همان کد به درس بپیوندید. برای این آزمایش از همان مرورگر استفاده کنید.","faq.5.question":"اشتراک سازمانی را چطور پیگیری کنم؟","faq.5.answer":"پلن‌های قابل‌عرضه در همین صفحه از کاتالوگ جاری سامانه دریافت می‌شوند. برای ثبت یا مدیریت سازمان و فعال‌سازی اشتراک، از ورود مدیریت مرکزی استفاده کنید.","gate.title.first":"کلاس بعدی‌تان را","gate.title.second":"همین‌جا شروع کنید.","gate.kicker":"تجربهٔ پی‌اچ‌دی روم","gate.description":"حساب استاد و دانشجو از محیط اصلی پی‌اچ‌دی روم وارد می‌شود.","footer.label":"نسخهٔ نمایشی پی‌اچ‌دی روم","login.title":"ورود به پی‌اچ‌دی روم","login.description":"ورود استاد، دانشجو و مدیر مؤسسه در اپ انجام می‌شود. مالک از مسیر پنل مرکزی وارد می‌شود.","login.client":"ورود استاد، دانشجو و مدیر مؤسسه","login.admin":"ورود مالک · پنل مرکزی","login.client.unavailable":"نسخه اندروید پس از انتشار آماده دانلود می‌شود.","login.client.download":"دانلود اپ اندروید","login.admin.unavailable":"نسخه اندروید مدیریت پس از انتشار آماده دانلود می‌شود.","login.admin.download":"دانلود پنل مدیریت اندروید","hero.0.label":"آموزش مجازی با پی‌اچ‌دی روم","hero.0.title1":"کلاس آنلاین،","hero.0.title2":"نزدیک‌تر از همیشه","hero.0.description":"از هر جا به کلاس بپیوندید، روی تخته درس بدهید و با گفت‌وگو و نظرسنجی، دانشجوها را در بحث شریک کنید.","hero.0.image":"","hero.1.label":"تدریس تعاملی","hero.1.title1":"از روی اسلاید","hero.1.title2":"تا روی تخته","hero.1.description":"هنگام ارائه روی اسلایدها بنویسید، به سؤال‌های کلاس پاسخ دهید و برای توضیح بیشتر سراغ تخته بروید.","hero.1.image":"","hero.2.label":"پنل دانشجو","hero.2.title1":"برنامهٔ امروز،","hero.2.title2":"همین‌جا پیش شما","hero.2.description":"زمان کلاس بعدی را ببینید، آخرین اطلاعیه‌ها را بخوانید و منابع هر درس را از پنل دانشجویی باز کنید.","hero.2.image":"","hero.3.label":"مدیریت دوره‌ها","hero.3.title1":"هر درس،","hero.3.title2":"یک فضای مشترک","hero.3.description":"درس بسازید، دانشجوها را با کد عضویت دعوت کنید و برنامهٔ جلسه‌ها و منابع را با آن‌ها به اشتراک بگذارید.","hero.3.image":"","hero.4.label":"گزارش حضور","hero.4.title1":"حضور دانشجوها،","hero.4.title2":"جلسه به جلسه","hero.4.description":"حضور و غیاب را در کلاس ثبت کنید و در گزارش هر درس، وضعیت دانشجوها را در طول دوره ببینید.","hero.4.image":"","tour.0.title":"کلاس آنلاین","tour.0.description":"با اسلاید و تخته تدریس کنید و پرسش‌های دانشجوها را در گفت‌وگوی کلاس ببینید.","tour.0.short":"کلاس","tour.0.desktop_image":"","tour.0.mobile_image":"","tour.1.title":"مدیریت دوره‌ها","tour.1.description":"درس بسازید و با کد عضویت، دانشجوها را به آن دعوت کنید.","tour.1.short":"دوره‌ها","tour.1.desktop_image":"","tour.1.mobile_image":"","tour.2.title":"تقویم آموزشی","tour.2.description":"جلسه‌ها را در تقویم شمسی بچینید و برنامهٔ هر روز را ببینید.","tour.2.short":"تقویم","tour.2.desktop_image":"","tour.2.mobile_image":"","tour.3.title":"گزارش حضور","tour.3.description":"حضور و غیاب را ثبت کنید و وضعیت هر دانشجو را در طول دوره ببینید.","tour.3.short":"حضور","tour.3.desktop_image":"","tour.3.mobile_image":"","tour.4.title":"پنل دانشجو","tour.4.description":"از صفحهٔ خانه به کلاس بعدی، منابع درس و اطلاعیه‌ها دسترسی داشته باشید.","tour.4.short":"دانشجو","tour.4.desktop_image":"","tour.4.mobile_image":"","brand.image":"","gate.image":""};
+const cmsDefaults = {"hero.order":"0,1,2,3,4","hero.0.accent":"#5ebaff","hero.1.accent":"#71dbff","hero.2.accent":"#c29aff","hero.3.accent":"#52efd6","hero.4.accent":"#ffb964","hero.transition":"cinematic","hero.animation.mode":"automatic","hero.interval_ms":"7100","tour.order":"0,1,2,3,4","faq.order":"1,2,3,4,5","hero.start.url":"#start","hero.watch.url":"#watch","features.demo.url":"#simulator","gate.cta.url":"#start","footer.top.url":"#home","metrics.mode":"live","metrics.fallback.enrollments":"0","metrics.fallback.meetings":"0","metrics.fallback.courses":"0","metrics.fallback.institutions":"0","seo.title":"پی‌اچ‌دی روم | کلاس آنلاین و مدیریت دوره‌های آموزشی","seo.description":"محیط کلاس آنلاین پی‌اچ‌دی روم را از نگاه استاد و دانشجو ببینید. برنامهٔ کلاس‌ها، درس‌ها و گزارش حضور را در دموی آموزشی امتحان کنید.","nav.home":"خانه","nav.features":"امکانات","nav.tour":"محیط پلتفرم","nav.plans":"تعرفه‌ها","nav.faq":"سؤالات متداول","nav.login":"ورود به برنامه","nav.admin":"ورود مدیریت مرکزی","hero.start":"ورود یا ساخت حساب","hero.watch":"پیش‌نمایش امکانات","features.demo":"شبیه‌ساز کلاس","gate.cta":"ورود به پی‌اچ‌دی روم","footer.top":"بازگشت به بالا","features.title.first":"یک دقیقه","features.title.second":"سر کلاس نجوم","features.kicker":"کلاس آزمایشی","features.description":"روی اسلاید بنویسید، به سؤال کلاس جواب بدهید یا یک پیام آزمایشی بفرستید.","metrics.caption":"آمار کلی سامانه","tour.title.first":"داخل","tour.title.second":"پی‌اچ‌دی روم","tour.kicker":"محیط پلتفرم","tour.tip":"برای بزرگ‌نمایی روی تصویر بزنید.","plans.title.first":"پلن مناسب","plans.title.second":"کلاس شما","plans.kicker":"تعرفه‌ها","plans.caption":"تعرفه‌ها و ظرفیت‌ها از کاتالوگ اشتراک سازمانی پی‌اچ‌دی روم دریافت می‌شوند.","plans.compare":"مقایسهٔ کامل پلن‌ها","faq.title.first":"سؤالات","faq.title.second":"متداول","faq.kicker":"راهنمای شروع","faq.1.question":"چطور وارد پی‌اچ‌دی روم شوم؟","faq.1.answer":"استاد، دانشجو و مدیر مؤسسه از گزینهٔ «ورود به برنامه» وارد اپ PhD Room می‌شوند. مالک پلتفرم با گزینهٔ «ورود مدیریت مرکزی» وارد پنل تعریف مؤسسه و تعیین مدیر می‌شود.","faq.2.question":"چگونه وارد کلاس شوم؟","faq.2.answer":"در صفحهٔ خانهٔ پنل، درس در حال برگزاری را انتخاب کنید. با زدن «ورود به کلاس» به صفحهٔ آماده‌سازی می‌روید و از آنجا وارد اتاق می‌شوید.","faq.3.question":"پیش‌نمایش کلاس صدا و تصویر را منتقل می‌کند؟","faq.3.answer":"خیر. این بخش فقط پیش‌نمایش تعاملی امکانات است و صدا یا تصویر شما را منتقل یا ضبط نمی‌کند. برای شرکت در کلاس واقعی از حساب کاربری وارد شوید.","faq.4.question":"برای اضافه کردن درس چه کار کنم؟","faq.4.answer":"در پنل استاد از قسمت «درس‌ها» یک درس بسازید و کد شش‌رقمی آن را بردارید. سپس در پنل دانشجو، با همان کد به درس بپیوندید. برای این آزمایش از همان مرورگر استفاده کنید.","faq.5.question":"اشتراک سازمانی را چطور پیگیری کنم؟","faq.5.answer":"پلن‌های قابل‌عرضه در همین صفحه از کاتالوگ جاری سامانه دریافت می‌شوند. برای ثبت یا مدیریت سازمان و فعال‌سازی اشتراک، از ورود مدیریت مرکزی استفاده کنید.","gate.title.first":"کلاس بعدی‌تان را","gate.title.second":"همین‌جا شروع کنید.","gate.kicker":"تجربهٔ پی‌اچ‌دی روم","gate.description":"حساب استاد و دانشجو از محیط اصلی پی‌اچ‌دی روم وارد می‌شود.","footer.label":"نسخهٔ نمایشی پی‌اچ‌دی روم","login.title":"ورود به پی‌اچ‌دی روم","login.description":"ورود استاد، دانشجو و مدیر مؤسسه در اپ انجام می‌شود. مالک از مسیر پنل مرکزی وارد می‌شود.","login.client":"ورود استاد، دانشجو و مدیر مؤسسه","login.admin":"ورود مالک · پنل مرکزی","login.client.unavailable":"نسخه اندروید پس از انتشار آماده دانلود می‌شود.","login.client.download":"دانلود اپ اندروید","login.admin.unavailable":"نسخه اندروید مدیریت پس از انتشار آماده دانلود می‌شود.","login.admin.download":"دانلود پنل مدیریت اندروید","hero.0.label":"آموزش مجازی با پی‌اچ‌دی روم","hero.0.title1":"کلاس آنلاین،","hero.0.title2":"نزدیک‌تر از همیشه","hero.0.description":"از هر جا به کلاس بپیوندید، روی تخته درس بدهید و با گفت‌وگو و نظرسنجی، دانشجوها را در بحث شریک کنید.","hero.0.image":"","hero.1.label":"تدریس تعاملی","hero.1.title1":"از روی اسلاید","hero.1.title2":"تا روی تخته","hero.1.description":"هنگام ارائه روی اسلایدها بنویسید، به سؤال‌های کلاس پاسخ دهید و برای توضیح بیشتر سراغ تخته بروید.","hero.1.image":"","hero.2.label":"پنل دانشجو","hero.2.title1":"برنامهٔ امروز،","hero.2.title2":"همین‌جا پیش شما","hero.2.description":"زمان کلاس بعدی را ببینید، آخرین اطلاعیه‌ها را بخوانید و منابع هر درس را از پنل دانشجویی باز کنید.","hero.2.image":"","hero.3.label":"مدیریت دوره‌ها","hero.3.title1":"هر درس،","hero.3.title2":"یک فضای مشترک","hero.3.description":"درس بسازید، دانشجوها را با کد عضویت دعوت کنید و برنامهٔ جلسه‌ها و منابع را با آن‌ها به اشتراک بگذارید.","hero.3.image":"","hero.4.label":"گزارش حضور","hero.4.title1":"حضور دانشجوها،","hero.4.title2":"جلسه به جلسه","hero.4.description":"حضور و غیاب را در کلاس ثبت کنید و در گزارش هر درس، وضعیت دانشجوها را در طول دوره ببینید.","hero.4.image":"","tour.0.title":"کلاس آنلاین","tour.0.description":"با اسلاید و تخته تدریس کنید و پرسش‌های دانشجوها را در گفت‌وگوی کلاس ببینید.","tour.0.short":"کلاس","tour.0.desktop_image":"","tour.0.mobile_image":"","tour.1.title":"مدیریت دوره‌ها","tour.1.description":"درس بسازید و با کد عضویت، دانشجوها را به آن دعوت کنید.","tour.1.short":"دوره‌ها","tour.1.desktop_image":"","tour.1.mobile_image":"","tour.2.title":"تقویم آموزشی","tour.2.description":"جلسه‌ها را در تقویم شمسی بچینید و برنامهٔ هر روز را ببینید.","tour.2.short":"تقویم","tour.2.desktop_image":"","tour.2.mobile_image":"","tour.3.title":"گزارش حضور","tour.3.description":"حضور و غیاب را ثبت کنید و وضعیت هر دانشجو را در طول دوره ببینید.","tour.3.short":"حضور","tour.3.desktop_image":"","tour.3.mobile_image":"","tour.4.title":"پنل دانشجو","tour.4.description":"از صفحهٔ خانه به کلاس بعدی، منابع درس و اطلاعیه‌ها دسترسی داشته باشید.","tour.4.short":"دانشجو","tour.4.desktop_image":"","tour.4.mobile_image":"","brand.image":"","gate.image":""};
 const cmsBindings = [["seo.title","title","text"],["seo.description","meta[name=\"description\"]","content"],["nav.home","#navigation a:nth-child(1)","text"],["nav.features","#navigation a:nth-child(2)","text"],["nav.tour","#navigation a:nth-child(3)","text"],["nav.plans","#navigation a:nth-child(4)","text"],["nav.faq","#navigation a:nth-child(5)","text"],["nav.login",".tools .login","direct"],["nav.admin",".tools .admin-login","direct"],["hero.start",".story [data-start]","direct"],["hero.watch","#watch","direct"],["features.demo",".lab-title .open-simulator","direct"],["gate.cta",".gate [data-start]","direct"],["footer.top","footer .wrap > a:not(.brand)","direct"],["features.title.first",".lab-title h2","direct"],["features.title.second",".lab-title h2 span","text"],["features.kicker",".lab-title .kicker","direct"],["features.description",".lab-title p","text"],["metrics.caption",".figures .sample","text"],["tour.title.first","#tour h2","direct"],["tour.title.second","#tour h2 span","text"],["tour.kicker","#tour .kicker","direct"],["tour.tip","#tour .tip","direct"],["plans.title.first","#plans h2","direct"],["plans.title.second","#plans h2 span","text"],["plans.kicker","#plans .kicker","direct"],["plans.caption","#plans .sample","text"],["plans.compare","#plans .compare summary","direct"],["faq.title.first","#faq h2","direct"],["faq.title.second","#faq h2 span","text"],["faq.kicker","#faq .kicker","direct"],["faq.1.question",".questions details:nth-child(1) summary","direct"],["faq.1.answer",".questions details:nth-child(1) p","text"],["faq.2.question",".questions details:nth-child(2) summary","direct"],["faq.2.answer",".questions details:nth-child(2) p","text"],["faq.3.question",".questions details:nth-child(3) summary","direct"],["faq.3.answer",".questions details:nth-child(3) p","text"],["faq.4.question",".questions details:nth-child(4) summary","direct"],["faq.4.answer",".questions details:nth-child(4) p","text"],["faq.5.question",".questions details:nth-child(5) summary","direct"],["faq.5.answer",".questions details:nth-child(5) p","text"],["gate.title.first",".gate h2","direct"],["gate.title.second",".gate h2 span","text"],["gate.kicker",".gate .kicker","direct"],["gate.description",".gate p","text"],["footer.label","footer .wrap > span","text"],["login.title","#startTitle","text"],["login.description","#start p","text"],["login.client","#start [data-general-login]","direct"],["login.admin","#start [data-admin-login]","direct"],["login.client.unavailable","[data-apk-role=\"client\"] [data-apk-unavailable]","text"],["login.client.download","[data-apk-role=\"client\"] [data-apk-link]","direct"],["login.admin.unavailable","[data-apk-role=\"admin\"] [data-apk-unavailable]","text"],["login.admin.download","[data-apk-role=\"admin\"] [data-apk-link]","direct"]];
 const cms = {...cmsDefaults};
 const cmsSafeTargets = new Set(['#home','#features','#watch','#tour','#plans','#faq','#start','#simulator']);
 const originalHomepageScreens = {...screens};
 const homepageImageDefaults = new WeakMap();
 let homepageHeroOrder = [0,1,2,3,4];
+let homepageTourOrder = [0,1,2,3,4];
+let homepageFaqOrder = [1,2,3,4,5];
 let homepageEditorLastRevision = 0;
+const homepageFaqItems=[...document.querySelectorAll('.questions details')];
 const homepageBindingDefaults = new WeakMap();
 const cmsUrlBindings=[['hero.watch.url','#watch'],['footer.top.url','footer .wrap > a:not(.brand)']];
-function parseHomepageHeroOrder(value) {
+function parseHomepageOrder(value, first) {
   const parts=String(value || '').split(',');
   const order=parts.map(Number);
-  return order.length>=1 && order.length<=5 && new Set(order).size===order.length && order.every((item,i)=>String(item)===parts[i]&&Number.isInteger(item)&&item>=0&&item<5)
-    ? order : [0,1,2,3,4];
+  return order.length>=1 && order.length<=5 && new Set(order).size===order.length && order.every((item,i)=>String(item)===parts[i]&&Number.isInteger(item)&&item>=first&&item<first+5)
+    ? order : Array.from({length:5},(_,i)=>first+i);
 }
+function parseHomepageHeroOrder(value) { return parseHomepageOrder(value,0); }
+function parseHomepageTourOrder(value) { return parseHomepageOrder(value,0); }
+function parseHomepageFaqOrder(value) { return parseHomepageOrder(value,1); }
 async function loadHomepageContent() {
   // Preview drafts arrive from the authenticated editor bridge; don't race them
   // against a second public CMS request in the embedded page.
@@ -1303,6 +1309,8 @@ async function loadHomepageContent() {
 }
 function applyHomepageBindings() {
   homepageHeroOrder=parseHomepageHeroOrder(cms['hero.order']);
+  homepageTourOrder=parseHomepageTourOrder(cms['tour.order']);
+  homepageFaqOrder=parseHomepageFaqOrder(cms['faq.order']);
   document.querySelectorAll('.brand img').forEach(image=>{
     if (!homepageImageDefaults.has(image)) homepageImageDefaults.set(image,image.getAttribute('src'));
     image.src=cms['brand.image'] || homepageImageDefaults.get(image);
@@ -1334,6 +1342,7 @@ function applyHomepageBindings() {
     if (node) node.dataset.phdroomCmsUrlKey=key;
   }
   for (const [key, selector, mode] of cmsBindings) {
+    if (/^faq\.[1-5]\.(question|answer)$/.test(key)) continue;
     const node=document.querySelector(selector);
     if (!node) continue;
     if (!homepageBindingDefaults.has(node)) homepageBindingDefaults.set(node,{
@@ -1396,17 +1405,9 @@ function updateHomepageEditorDraft(fields, revision) {
   }
   applyHomepageBindings();
   syncHeroFromCms();
+  syncTourFromCms();
+  syncFaqFromCms();
   if(animationChanged){syncPlayback();selectChapter(index);syncPlayback();}
-  slides.forEach((slide,i)=>{
-    slide[2]=cms[`tour.${i}.title`]; slide[3]=cms[`tour.${i}.description`];
-    screens[slide[0]]=cms[`tour.${i}.desktop_image`] || originalHomepageScreens[slide[0]];
-    screens[slide[0]+'-phone']=cms[`tour.${i}.mobile_image`] || originalHomepageScreens[slide[0]+'-phone'];
-    options[i].querySelector('strong').textContent=slide[2];
-    options[i].querySelector('small').textContent=slide[3];
-    options[i].querySelector('.compact-title').textContent=cms[`tour.${i}.short`];
-    options[i].dataset.phdroomCmsKey=`tour.${i}.title`;
-  });
-  document.querySelectorAll('.choices button').forEach((node,i)=>node.dataset.phdroomCmsKey=`tour.${i}.title`);
   renderMetrics();
   updateScreenSize();
   parent.postMessage({type:'phdroom-homepage-editor',action:'ack',revision},homepageEditorOrigin);
@@ -1431,7 +1432,7 @@ if (homepageEditorPreview && homepageEditorOrigin) {
     else if(target.matches('.story h1 span')) key=`hero.${homepageHeroOrder[index]}.${target.parentElement.children[1]===target?'title2':'title1'}`;
     else if(target.matches('.story p')) key=`hero.${homepageHeroOrder[index]}.description`;
     else if(target.matches('.still img')) key=`hero.${homepageHeroOrder[index]}.image`;
-    else if(target.matches('.monitor img,.zoom img')) key=`tour.${selected}.${phoneView.matches?'mobile_image':'desktop_image'}`;
+    else if(target.matches('.monitor img,.zoom img')) key=`tour.${homepageTourOrder[selected]}.${phoneView.matches?'mobile_image':'desktop_image'}`;
     event.preventDefault(); event.stopImmediatePropagation();
     parent.postMessage({type:'phdroom-homepage-editor',action:'select',key},homepageEditorOrigin);
   },true);
@@ -1452,6 +1453,7 @@ const slides = [
   ['attendance-report','poll','گزارش حضور','حضور و غیاب را ثبت کنید و وضعیت هر دانشجو را در طول دوره ببینید.'],
   ['student','cap','پنل دانشجو','از صفحهٔ خانه به کلاس بعدی، منابع درس و اطلاعیه‌ها دسترسی داشته باشید.']
 ];
+const originalTourSlides=slides.map(slide=>[...slide]);
 slides.forEach((slide,i)=>{
   slide[2]=cms[`tour.${i}.title`]; slide[3]=cms[`tour.${i}.description`];
   if(cms[`tour.${i}.desktop_image`]) screens[slide[0]]=cms[`tour.${i}.desktop_image`];
@@ -1596,7 +1598,7 @@ function showSlide(index, large) {
   if (large) {
     current = index;
     $('#previewTitle').textContent = title;
-    $('.pager span').textContent = fa(index+1) + ' از ' + fa(slides.length);
+    $('.pager span').textContent = fa(index+1) + ' از ' + fa(homepageTourOrder.length);
     if (!preview.open) preview.showModal();
     $('.zoom').scrollLeft = 0;
   } else {
@@ -1607,8 +1609,8 @@ function showSlide(index, large) {
 all('.choices button').forEach((item,i) => item.onclick = () => showSlide(i,false));
 $('.monitor').onclick = () => showSlide(selected,true);
 all('[data-preview]').forEach(item => item.onclick = () => showSlide(Number(item.dataset.preview),true));
-$('.next').onclick = () => showSlide((current+1)%slides.length,true);
-$('.prev').onclick = () => showSlide((current+slides.length-1)%slides.length,true);
+$('.next').onclick = () => showSlide((current+1)%homepageTourOrder.length,true);
+$('.prev').onclick = () => showSlide((current+homepageTourOrder.length-1)%homepageTourOrder.length,true);
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('#navigation').classList.contains('open')) setMenu(false);
   if (!preview.open) return;
@@ -2048,6 +2050,49 @@ $('.compose').onsubmit=e=>{
 
 // Tour advances only while visible. A manual selection stays until playback resumes.
 const options=all('.choices button');
+function syncTourFromCms(){
+  homepageTourOrder=parseHomepageTourOrder(cms['tour.order']);
+  for(let i=0;i<originalTourSlides.length;i++){
+    const source=homepageTourOrder[i] ?? i;
+    slides[i]=[...originalTourSlides[source]];
+    slides[i][2]=cms[`tour.${source}.title`];
+    slides[i][3]=cms[`tour.${source}.description`];
+    screens[slides[i][0]]=cms[`tour.${source}.desktop_image`] || originalHomepageScreens[slides[i][0]];
+    screens[slides[i][0]+'-phone']=cms[`tour.${source}.mobile_image`] || originalHomepageScreens[slides[i][0]+'-phone'];
+    options[i].hidden=i>=homepageTourOrder.length;
+    options[i].querySelector('strong').textContent=slides[i][2];
+    options[i].querySelector('small').textContent=slides[i][3];
+    options[i].setAttribute('aria-label',slides[i][2]);
+    options[i].dataset.phdroomCmsKey=`tour.${source}.title`;
+    const compact=options[i].querySelector('.compact-title');
+    if(compact) compact.textContent=cms[`tour.${source}.short`];
+  }
+  if(selected>=homepageTourOrder.length) selected=0;
+  if(current>=homepageTourOrder.length) current=0;
+  showSlide(selected,false);
+  if(preview.open) showSlide(current,true);
+}
+function syncFaqFromCms(){
+  homepageFaqOrder=parseHomepageFaqOrder(cms['faq.order']);
+  const container=document.querySelector('.questions');
+  if(!container || homepageFaqItems.length!==5) return;
+  const active=new Set(homepageFaqOrder);
+  for(const slot of homepageFaqOrder){
+    const item=homepageFaqItems[slot-1];
+    const question=item.querySelector('summary'), answer=item.querySelector('p');
+    question.textContent=cms[`faq.${slot}.question`];
+    answer.textContent=cms[`faq.${slot}.answer`];
+    question.dataset.phdroomCmsKey=`faq.${slot}.question`;
+    answer.dataset.phdroomCmsKey=`faq.${slot}.answer`;
+    item.hidden=false;
+    container.append(item);
+  }
+  for(let slot=1;slot<=5;slot++) if(!active.has(slot)){
+    const item=homepageFaqItems[slot-1];
+    item.hidden=true;
+    container.append(item);
+  }
+}
 const auto=$('.auto-tour');
 let playing=!reduced.matches, tourTime=0, tourVisible=false, timer;
 function scheduleTour(){
@@ -2083,7 +2128,7 @@ function advanceTour(){
   tourLast=now;
   if(!tourVisible||!playing||document.hidden||$('dialog[open]'))return;
   tourTime+=dt;
-  if(tourTime>=6400)switchScreen((selected+1)%options.length);
+  if(tourTime>=6400)switchScreen((selected+1)%homepageTourOrder.length);
   $('.choices').style.setProperty('--progress',tourTime/6400);
 }
 
@@ -2229,16 +2274,8 @@ loadHomepageContent().then(() => {
   const interval=Number(cms['hero.interval_ms']);
   if(Number.isSafeInteger(interval)&&interval>=3000&&interval<=30000) clockLength=interval;
   applyHomepageBindings();
-  slides.forEach((slide,i)=>{
-    slide[2]=cms[`tour.${i}.title`];
-    slide[3]=cms[`tour.${i}.description`];
-    if(cms[`tour.${i}.desktop_image`]) screens[slide[0]]=cms[`tour.${i}.desktop_image`];
-    if(cms[`tour.${i}.mobile_image`]) screens[slide[0]+'-phone']=cms[`tour.${i}.mobile_image`];
-    options[i].querySelector('strong').textContent=slide[2];
-    options[i].querySelector('small').textContent=slide[3];
-    options[i].querySelector('.compact-title').textContent=cms[`tour.${i}.short`];
-    options[i].setAttribute('aria-label',slide[2]);
-  });
+  syncTourFromCms();
+  syncFaqFromCms();
   syncHeroFromCms();
   renderMetrics();
   syncPlayback();
