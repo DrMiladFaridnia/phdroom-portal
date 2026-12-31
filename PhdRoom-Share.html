@@ -1270,13 +1270,19 @@ const cmsSafeTargets = new Set(['#home','#features','#watch','#tour','#plans','#
 const originalHomepageScreens = {...screens};
 const homepageImageDefaults = new WeakMap();
 let homepageHeroOrder = [0,1,2,3,4];
+let homepageEditorLastRevision = 0;
+const homepageBindingDefaults = new WeakMap();
 const cmsUrlBindings=[['hero.watch.url','#watch'],['footer.top.url','footer .wrap > a:not(.brand)']];
 function parseHomepageHeroOrder(value) {
-  const order=String(value || '').split(',').map(Number);
-  return order.length===5 && new Set(order).size===5 && order.every(item=>Number.isInteger(item)&&item>=0&&item<5)
+  const parts=String(value || '').split(',');
+  const order=parts.map(Number);
+  return order.length>=1 && order.length<=5 && new Set(order).size===order.length && order.every((item,i)=>String(item)===parts[i]&&Number.isInteger(item)&&item>=0&&item<5)
     ? order : [0,1,2,3,4];
 }
 async function loadHomepageContent() {
+  // Preview drafts arrive from the authenticated editor bridge; don't race them
+  // against a second public CMS request in the embedded page.
+  if (homepageEditorPreview) return;
   const controller = new AbortController();
   const timer = setTimeout(()=>controller.abort(), 8000);
   try {
@@ -1296,6 +1302,7 @@ async function loadHomepageContent() {
   finally {clearTimeout(timer);}
 }
 function applyHomepageBindings() {
+  homepageHeroOrder=parseHomepageHeroOrder(cms['hero.order']);
   document.querySelectorAll('.brand img').forEach(image=>{
     if (!homepageImageDefaults.has(image)) homepageImageDefaults.set(image,image.getAttribute('src'));
     image.src=cms['brand.image'] || homepageImageDefaults.get(image);
@@ -1309,8 +1316,9 @@ function applyHomepageBindings() {
   }
   document.querySelectorAll('.still img').forEach((image,i)=>{
     if (!homepageImageDefaults.has(image)) homepageImageDefaults.set(image,image.getAttribute('src'));
-    image.src=cms[`hero.${homepageHeroOrder[i]}.image`] || homepageImageDefaults.get(image);
-    image.dataset.phdroomCmsKey=`hero.${homepageHeroOrder[i]}.image`;
+    const source=homepageHeroOrder[i] ?? i;
+    image.src=cms[`hero.${source}.image`] || originalHeroImages[source] || homepageImageDefaults.get(image);
+    image.dataset.phdroomCmsKey=`hero.${source}.image`;
   });
   for (const [key,selector] of cmsUrlBindings) {
     const node=document.querySelector(selector);
@@ -1327,10 +1335,22 @@ function applyHomepageBindings() {
   }
   for (const [key, selector, mode] of cmsBindings) {
     const node=document.querySelector(selector);
-    if (node) node.dataset.phdroomCmsKey=key;
-    // Don't disturb initial typography, line breaks or whitespace for unchanged defaults.
-    if (cms[key] === cmsDefaults[key]) continue;
     if (!node) continue;
+    if (!homepageBindingDefaults.has(node)) homepageBindingDefaults.set(node,{
+      text:node.textContent, content:node.getAttribute('content'),
+      direct:[...node.childNodes].find(n=>n.nodeType===Node.TEXT_NODE && n.textContent.trim())?.textContent ?? null
+    });
+    node.dataset.phdroomCmsKey=key;
+    const original=homepageBindingDefaults.get(node);
+    if (cms[key] === cmsDefaults[key]) {
+      if (mode === 'content') {
+        if (original.content===null) node.removeAttribute('content'); else node.setAttribute('content',original.content);
+      } else if (mode === 'direct') {
+        const child=[...node.childNodes].find(n=>n.nodeType===Node.TEXT_NODE && n.textContent.trim());
+        if (child && original.direct!==null) child.textContent=original.direct;
+      } else node.textContent=original.text;
+      return;
+    }
     if (mode === 'content') node.setAttribute('content',cms[key]);
     else if (mode === 'direct') {
       const child = [...node.childNodes].find(n=>n.nodeType===Node.TEXT_NODE && n.textContent.trim());
@@ -1354,22 +1374,29 @@ if (homepageEditorPreview) {
   } catch { /* Ignore malformed or untrusted embedding origins. */ }
 }
 function announceHomepageEditorReady() {
-  if (homepageEditorOrigin) parent.postMessage({type:'phdroom-homepage-editor',action:'ready'},homepageEditorOrigin);
+  if (!homepageEditorOrigin || homepageEditorAnnounced) return;
+  homepageEditorAnnounced=true;
+  parent.postMessage({type:'phdroom-homepage-editor',action:'ready'},homepageEditorOrigin);
 }
-function updateHomepageEditorDraft(fields) {
-  if (!fields || typeof fields!=='object' || Array.isArray(fields)) return;
+let homepageEditorAnnounced=false;
+function updateHomepageEditorDraft(fields, revision) {
+  if (!fields || typeof fields!=='object' || Array.isArray(fields) || !Number.isSafeInteger(revision) || revision<=homepageEditorLastRevision) return;
+  homepageEditorLastRevision=revision;
   for (const key of Object.keys(cmsDefaults)) {
     if (typeof fields[key]!=='string') continue;
     if (key.endsWith('.url') && !cmsSafeTargets.has(fields[key])) continue;
     cms[key]=fields[key];
   }
   homepageHeroOrder=parseHomepageHeroOrder(cms['hero.order']);
+  const animationChanged=Object.hasOwn(fields,'hero.animation.mode') || Object.hasOwn(fields,'hero.interval_ms') || Object.hasOwn(fields,'hero.transition');
   if (Object.hasOwn(fields,'hero.animation.mode')) userPaused=reduced.matches || cms['hero.animation.mode']==='paused';
   if (Object.hasOwn(fields,'hero.interval_ms')) {
     const interval=Number(cms['hero.interval_ms']);
     if (Number.isSafeInteger(interval) && interval>=3000 && interval<=30000) clockLength=interval;
   }
   applyHomepageBindings();
+  syncHeroFromCms();
+  if(animationChanged){syncPlayback();selectChapter(index);syncPlayback();}
   slides.forEach((slide,i)=>{
     slide[2]=cms[`tour.${i}.title`]; slide[3]=cms[`tour.${i}.description`];
     screens[slide[0]]=cms[`tour.${i}.desktop_image`] || originalHomepageScreens[slide[0]];
@@ -1380,20 +1407,9 @@ function updateHomepageEditorDraft(fields) {
     options[i].dataset.phdroomCmsKey=`tour.${i}.title`;
   });
   document.querySelectorAll('.choices button').forEach((node,i)=>node.dataset.phdroomCmsKey=`tour.${i}.title`);
-  chapters.forEach((chapter,i)=>{
-    const source=homepageHeroOrder[i];
-    [1,2,3,4].forEach((idx,j)=>chapter[idx]=cms[`hero.${source}.${['label','title1','title2','description'][j]}`]);
-    const image=cms[`hero.${source}.image`] || homepageImageDefaults.get(heroPhotos[i]);
-    heroPhotos[i].src=image; thumbs[i].querySelector('img').src=image;
-    thumbs[i].title=chapter[1]; thumbs[i].setAttribute('aria-label',pad(i+1)+'، '+chapter[1]);
-  });
-  $('.caption b').textContent=chapters[index][1];
-  heroCopy[1].textContent=chapters[index][2];
-  heroCopy[2].textContent=chapters[index][3];
-  heroCopy[3].textContent=chapters[index][4];
-  renderMetrics(null);
+  renderMetrics();
   updateScreenSize();
-  announceHomepageEditorReady();
+  parent.postMessage({type:'phdroom-homepage-editor',action:'ack',revision},homepageEditorOrigin);
 }
 if (homepageEditorPreview && homepageEditorOrigin) {
   const previewStyle=document.createElement('style');
@@ -1401,10 +1417,11 @@ if (homepageEditorPreview && homepageEditorOrigin) {
   document.head.append(previewStyle);
   window.addEventListener('message',event=>{
     if(event.source!==parent || event.origin!==homepageEditorOrigin || event.data?.type!=='phdroom-homepage-editor') return;
-    if(event.data.action==='set-fields') updateHomepageEditorDraft(event.data.fields);
+    if(event.data.action==='set-fields') updateHomepageEditorDraft(event.data.fields,event.data.revision);
     if(event.data.action==='link-test' && typeof event.data.enabled==='boolean')
       document.documentElement.dataset.phdroomLinkTest=event.data.enabled?'true':'false';
   });
+  queueMicrotask(announceHomepageEditorReady);
   document.addEventListener('click',event=>{
     if(document.documentElement.dataset.phdroomLinkTest==='true') return;
     const target=event.target.closest('[data-phdroom-cms-key]');
@@ -1728,6 +1745,7 @@ chapters.forEach((chapter,i)=>{
 const panels = all('.still');
 const heroCopy = all('.caption,.story h1 span,.story p');
 const heroPhotos = all('.still img');
+const originalHeroImages = heroPhotos.map(image=>image.getAttribute('src'));
 let clockLength = 7100;
 let index = 0, passed = 0, runningTime = 0, userPaused = reduced.matches || cms['hero.animation.mode']==='paused', frozen = false;
 let frameId, lastTime, pan, started = false, windX=0,windY=0,aimX=0,aimY=0;
@@ -1826,7 +1844,8 @@ function syncPlayback() {
   $('#pause').innerHTML=icon(userPaused?'resume':'pause');
 }
 function selectChapter(to){
-  const n=(to+chapters.length)%chapters.length;
+  const activeCount=homepageHeroOrder.length;
+  const n=(to+activeCount)%activeCount;
   const previous=index;
   index=n;passed=0;
   const [glyph,label,line1,line2,desc,,accent]=chapters[n];
@@ -1840,16 +1859,18 @@ function selectChapter(to){
     panel.classList.toggle('active',n===i);
     thumbs[i].setAttribute('aria-pressed',n===i);
   });
-  const dir=(n-previous+chapters.length)%chapters.length===chapters.length-1?-1:1;
+  const dir=(n-previous+activeCount)%activeCount===activeCount-1?-1:1;
   if(!reduced.matches){
     const oldPan=pan;
     oldPan?.pause();
     if(oldPan) setTimeout(()=>oldPan.cancel(),1100);
-    pan=heroPhotos[n].animate([
-      {transform:'scale(1.115) translateX('+(-dir*2.4)+'%)',filter:'brightness(.67)',offset:0},
-      {transform:'scale(1.025)',filter:'brightness(1)',offset:.15},
-      {transform:'scale(1.075)',filter:'brightness(1)',offset:1}
-    ],{duration:clockLength,fill:'forwards',easing:'linear'});
+    pan=heroPhotos[n].animate(cms['hero.transition']==='fade'
+      ? [{opacity:.55},{opacity:1}]
+      : [
+          {transform:'scale(1.115) translateX('+(-dir*2.4)+'%)',filter:'brightness(.67)',offset:0},
+          {transform:'scale(1.025)',filter:'brightness(1)',offset:.15},
+          {transform:'scale(1.075)',filter:'brightness(1)',offset:1}
+        ],{duration:clockLength,fill:'forwards',easing:'linear'});
     if(frozen){
       pan.pause();
       pan.currentTime=clockLength*.15;
@@ -1864,6 +1885,7 @@ function selectChapter(to){
   started=true;
   lights(runningTime/1000);
 }
+const originalChapters=chapters.map(chapter=>[...chapter]);
 const thumbs=chapters.map((chapter,i)=>{
   const button=document.createElement('button');
   button.title=chapter[1];
@@ -1873,6 +1895,34 @@ const thumbs=chapters.map((chapter,i)=>{
   $('.thumbnails').appendChild(button);
   return button;
 });
+function syncHeroFromCms(){
+  homepageHeroOrder=parseHomepageHeroOrder(cms['hero.order']);
+  const active=homepageHeroOrder.length;
+  for(let i=0;i<chapters.length;i++){
+    const source=homepageHeroOrder[i] ?? i;
+    const original=originalChapters[source];
+    chapters[i]=[...original];
+    [1,2,3,4].forEach((slot,j)=>chapters[i][slot]=cms[`hero.${source}.${['label','title1','title2','description'][j]}`]);
+    chapters[i][6]=cms[`hero.${source}.accent`] || original[6];
+    const image=cms[`hero.${source}.image`] || originalHeroImages[source];
+    heroPhotos[i].src=image;
+    thumbs[i].querySelector('img').src=image;
+    thumbs[i].title=chapters[i][1];
+    thumbs[i].setAttribute('aria-label',pad(i+1)+'، '+chapters[i][1]);
+    panels[i].hidden=i>=active;
+    thumbs[i].hidden=i>=active;
+  }
+  if(index>=active) index=0;
+  if(!panels[index].classList.contains('active')) selectChapter(index);
+  else {
+    $('.caption b').textContent=chapters[index][1];
+    heroCopy[1].textContent=chapters[index][2];
+    heroCopy[2].textContent=chapters[index][3];
+    heroCopy[3].textContent=chapters[index][4];
+    document.documentElement.style.setProperty('--accent',chapters[index][6]);
+  }
+  $('.position strong').textContent=pad(index+1);
+}
 paths.pause='M8 5H10V19H8ZM15 5H17V19H15Z';
 paths.resume='M6 4L20 12L6 20Z';
 $('#forward').onclick=()=>selectChapter(index+1);
@@ -2174,6 +2224,10 @@ new ResizeObserver(()=>{measure();depth();positionPill();displayChoice()}).obser
 // Apply verified published copy after the page is already interactive. Keep
 // active slide/tour, animations, dialog state, and all live API data intact.
 loadHomepageContent().then(() => {
+  homepageHeroOrder=parseHomepageHeroOrder(cms['hero.order']);
+  userPaused=reduced.matches || cms['hero.animation.mode']==='paused';
+  const interval=Number(cms['hero.interval_ms']);
+  if(Number.isSafeInteger(interval)&&interval>=3000&&interval<=30000) clockLength=interval;
   applyHomepageBindings();
   slides.forEach((slide,i)=>{
     slide[2]=cms[`tour.${i}.title`];
@@ -2185,19 +2239,11 @@ loadHomepageContent().then(() => {
     options[i].querySelector('.compact-title').textContent=cms[`tour.${i}.short`];
     options[i].setAttribute('aria-label',slide[2]);
   });
-  chapters.forEach((chapter,i)=>{
-    [1,2,3,4].forEach((idx,j)=>chapter[idx]=cms[`hero.${i}.${['label','title1','title2','description'][j]}`]);
-    if(cms[`hero.${i}.image`]) {
-      heroPhotos[i].src=cms[`hero.${i}.image`];
-      thumbs[i].querySelector('img').src=cms[`hero.${i}.image`];
-    }
-    thumbs[i].title=chapter[1];
-    thumbs[i].setAttribute('aria-label',pad(i+1)+'، '+chapter[1]);
-  });
-  $('.caption b').textContent=chapters[index][1];
-  heroCopy[1].textContent=chapters[index][2];
-  heroCopy[2].textContent=chapters[index][3];
-  heroCopy[3].textContent=chapters[index][4];
+  syncHeroFromCms();
+  renderMetrics();
+  syncPlayback();
+  selectChapter(index);
+  syncPlayback();
   updateScreenSize();
   $('.monitor img').alt=slides[selected][2];
   if(preview.open) {
@@ -2205,7 +2251,6 @@ loadHomepageContent().then(() => {
     $('#previewTitle').textContent=slides[current][2];
   }
   displayChoice();
-  updateHomepageEditorDraft(cms);
 }).catch(()=>{/* Original markup remains usable if CMS cannot apply. */});
 
 
